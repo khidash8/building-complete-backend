@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import bcrypt from "bcrypt";
 
 const userSchema = new Schema(
   {
@@ -14,7 +15,7 @@ const userSchema = new Schema(
     },
     username: {
       type: String,
-      require: true,
+      required: true,
       unique: true,
       index: true,
       trim: true,
@@ -22,25 +23,26 @@ const userSchema = new Schema(
     email: {
       type: String,
       unique: true,
-      require: true,
+      required: true,
       trim: true,
     },
     fullName: {
       type: String,
-      require: true,
+      required: true,
       trim: true,
     },
     password: {
       type: String,
-      require: [true, "Password is imminent!!"],
+      required: [true, "Password is required"],
     },
     isEmailVerified: {
       type: Boolean,
+      default: false,
     },
     refreshToken: {
       type: String,
     },
-    forgotPasswordTocken: {
+    forgotPasswordToken: {
       type: String,
     },
     forgotPasswordExpiry: {
@@ -53,9 +55,13 @@ const userSchema = new Schema(
       type: Date,
     },
   },
-  {
-    
-  },
+  {},
 );
+
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+
+  this.password = await bcrypt.hash(this.password, 10);
+});
 
 export const User = mongoose.model("User", userSchema);
