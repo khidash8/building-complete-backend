@@ -55,13 +55,21 @@ const userSchema = new Schema(
       type: Date,
     },
   },
-  {},
+  {
+    timestamps: true,
+  },
 );
 
+// Pre hook just before saving
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
 
   this.password = await bcrypt.hash(this.password, 10);
 });
+
+// method
+userSchema.methods.isPasswordCorrect = async function (password) {
+  return await bcrypt.compare(password, this.password);
+};
 
 export const User = mongoose.model("User", userSchema);
