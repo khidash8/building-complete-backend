@@ -1,4 +1,47 @@
-import MailGen from "mailgen";
+import Mailgen from "mailgen";
+
+// MAILGEN CONFIG
+const mailGenerator = new Mailgen({
+  theme: "default",
+  product: {
+    name: "Task Manager",
+    link: "https://iamkhidash.vercel.app",
+  },
+});
+
+const sendMail = async (options) => {
+  // generat mailgen context
+  const mailTextual = mailGenerator.generatePlaintext(options.mailgenContent);
+  const mailHtml = mailGenerator.generate(options.mailgenContent);
+
+  // mailtrap
+  const transport = nodemailer.createTransport({
+    host: process.env.MAILTRAP_SMTP_HOST,
+    port: process.env.MAILTRAP_SMTP_PORT,
+    auth: {
+      user: process.env.MAILTRAP_SMTP_USER,
+      pass: process.env.MAILTRAP_SMTP_PASS,
+    },
+  });
+
+  const mail = {
+    from: "mail.taskmanager@example.com",
+    to: options.email,
+    subject: options.subject,
+    text: mailTextual, // plain text body
+    html: mailHtml, // HTML body
+  };
+
+  try {
+    const info = await transport.sendMail(mail);
+
+    console.log("Message sent: %s", info.messageId);
+    // Preview URL is only available when using an Ethereal test account
+    console.log("Preview URL: %s", nodemailer.getTestMessageUrl(info));
+  } catch (err) {
+    console.error("Error while sending mail:", err);
+  }
+};
 
 const emailVerificationMailgenContent = (username, verificationUrl) => {
   return {
@@ -38,4 +81,8 @@ const resetPasswordMailgenContent = (username, resetPasswordUrl) => {
   };
 };
 
-export { emailVerificationMailgenContent, resetPasswordMailgenContent };
+export {
+  emailVerificationMailgenContent,
+  resetPasswordMailgenContent,
+  sendMail,
+};
