@@ -110,7 +110,7 @@ userSchema.methods.generateTemporaryToken = function () {
 
   const tokenExpiry = Date.now() + 20 * 60 * 1000; //20min
 
-  return { unhashedTocken, hashedTocken, tokenExpiry };
+  return { unhashedToken, hashedToken, tokenExpiry };
 };
 
 export const User = mongoose.model("User", userSchema);
