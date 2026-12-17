@@ -30,7 +30,7 @@ const userSchema = new Schema(
     },
     fullName: {
       type: String,
-      required: true,
+      // required: true,
       trim: true,
     },
     password: {
@@ -101,11 +101,11 @@ userSchema.methods.generateRefreshToken = function () {
 };
 
 userSchema.methods.generateTemporaryToken = function () {
-  const unhashedTocken = crypto.randomBytes(20).toString("hex");
+  const unhashedToken = crypto.randomBytes(20).toString("hex");
 
-  const hashedTocken = crypto
+  const hashedToken = crypto
     .createHash("sha256")
-    .update(unhashedTocken)
+    .update(unhashedToken)
     .digest("hex");
 
   const tokenExpiry = Date.now() + 20 * 60 * 1000; //20min

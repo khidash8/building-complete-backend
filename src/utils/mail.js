@@ -1,4 +1,5 @@
 import Mailgen from "mailgen";
+import nodemailer from "nodemailer";
 
 // MAILGEN CONFIG
 const mailGenerator = new Mailgen({

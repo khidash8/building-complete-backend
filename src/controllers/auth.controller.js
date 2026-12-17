@@ -1,8 +1,8 @@
 import { User } from "../models/user.models.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
-import { asyncHandler } from "../../../Completed-building-complete-backend/src/utils/async-handler.js";
-import { sendEmail } from "../../../Completed-building-complete-backend/src/utils/mail.js";
+import { asyncHandler } from "../utils/async-handler.js";
+import { sendMail, emailVerificationMailgenContent } from "../utils/mail.js";
 
 // generat user access and refresh tokens
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -58,7 +58,7 @@ const registerUser = asyncHandler(async (req, res) => {
   await user.save({ validateBeforeSave: false });
 
   //   now send the mail
-  await sendEmail({
+  await sendMail({
     email: user?.email,
     subject: "Please verify your email",
     mailgenContent: emailVerificationMailgenContent(
@@ -86,3 +86,5 @@ const registerUser = asyncHandler(async (req, res) => {
       ),
     );
 });
+
+export { registerUser };
